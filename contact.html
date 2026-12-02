@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Abdul Manan",
+  "url": "https://abdulmanan.me",
+  "sameAs": [
+    "https://www.linkedin.com/company/abdulmanan-me/",
+    "https://www.instagram.com/iamabdulmanan.me/",
+    "https://github.com/abdulmanan095",
+    "https://x.com/ADM_AbdulManan"
+  ]
+}
+</script>
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -851,49 +865,57 @@
   </script>
 
 <script>
-    // Universal Mobile Menu & Auto-Active Page Handler
-    (function() {
-      const header = document.getElementById('mainHeader');
-      if (!header) return;
+  // Universal Mobile Menu & Auto-Active Page Handler (Clean URLs Ready)
+  (function() {
+    const header = document.getElementById('mainHeader');
+    if (!header) return;
 
-      // 1. Auto-detect current page and set active link cleanly
-      const rawPage = window.location.pathname.split('/').pop().toLowerCase();
-      const currentPage = rawPage === '' ? 'index.html' : (rawPage.endsWith('.html') ? rawPage : rawPage + '.html');
+    let currentPath = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+    if (currentPath === '' || currentPath === '/index.html') {
+      currentPath = '/';
+    } else if (currentPath.endsWith('.html')) {
+      currentPath = currentPath.slice(0, -5);
+    }
 
-      header.querySelectorAll('.nav-links a').forEach(function(link) {
-        link.classList.remove('active');
-        const linkPage = (link.getAttribute('href') || '').split('/').pop().toLowerCase();
-        if (linkPage === currentPage) {
-          link.classList.add('active');
-        }
+    header.querySelectorAll('.nav-links a').forEach(function(link) {
+      link.classList.remove('active');
+      let linkPath = (link.getAttribute('href') || '').toLowerCase().replace(/\/+$/, '');
+      if (linkPath === '' || linkPath === '/index.html') {
+        linkPath = '/';
+      } else if (linkPath.endsWith('.html')) {
+        linkPath = linkPath.slice(0, -5);
+      }
+
+      if (linkPath === currentPath) {
+        link.classList.add('active');
+      }
+    });
+
+    const oldBtn = document.getElementById('mobileMenuBtn');
+    if (!oldBtn) return;
+
+    const cleanBtn = oldBtn.cloneNode(true);
+    oldBtn.parentNode.replaceChild(cleanBtn, oldBtn);
+
+    cleanBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      header.classList.toggle('menu-open');
+    });
+
+    document.addEventListener('click', function(e) {
+      if (header.classList.contains('menu-open') && !header.contains(e.target)) {
+        header.classList.remove('menu-open');
+      }
+    });
+
+    header.querySelectorAll('.nav-links a').forEach(function(link) {
+      link.addEventListener('click', function() {
+        header.classList.remove('menu-open');
       });
-
-      // 2. Clean mobile menu toggle
-      const oldBtn = document.getElementById('mobileMenuBtn');
-      if (!oldBtn) return;
-
-      const cleanBtn = oldBtn.cloneNode(true);
-      oldBtn.parentNode.replaceChild(cleanBtn, oldBtn);
-
-      cleanBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        header.classList.toggle('menu-open');
-      });
-
-      document.addEventListener('click', function(e) {
-        if (header.classList.contains('menu-open') && !header.contains(e.target)) {
-          header.classList.remove('menu-open');
-        }
-      });
-
-      header.querySelectorAll('.nav-links a').forEach(function(link) {
-        link.addEventListener('click', function() {
-          header.classList.remove('menu-open');
-        });
-      });
-    })();
-  </script>
+    });
+  })();
+</script>
 
 <script>
   (function () {
@@ -989,5 +1011,5 @@
 <script src="animations.js"></script>
 </body>
 
-</body>
+
 </html>
