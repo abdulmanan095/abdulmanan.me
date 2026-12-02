@@ -6,6 +6,44 @@
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------------------------------------------------------
+  // 0. AUTO-ACTIVE NAV LINK SYNC (CLEAN URLS + .HTML SAFE)
+  // ---------------------------------------------------------
+  function normalizeNavPath(raw) {
+    let p = (raw || '').split('#')[0].split('?')[0].toLowerCase().trim();
+    p = p.replace(/\/+$/, '');
+    if (p === '' || p === '/' || p === 'index.html' || p === '/index.html') {
+      return '/';
+    }
+    if (!p.startsWith('/')) {
+      p = '/' + p;
+    }
+    if (p.endsWith('.html')) {
+      p = p.slice(0, -5) || '/';
+    }
+    return p;
+  }
+
+  function syncActiveNavLinks() {
+    const header = document.getElementById('mainHeader') || document.querySelector('header');
+    if (!header) return;
+
+    const currentPath = normalizeNavPath(window.location.pathname);
+    header.querySelectorAll('.nav-links a').forEach((link) => {
+      const linkPath = normalizeNavPath(link.getAttribute('href'));
+      if (linkPath === currentPath) {
+        link.classList.add('active');
+      } else {
+        link.classList.remove('active');
+      }
+    });
+  }
+
+  syncActiveNavLinks();
+  document.addEventListener('DOMContentLoaded', syncActiveNavLinks);
+  window.addEventListener('load', syncActiveNavLinks);
+  window.addEventListener('pageshow', syncActiveNavLinks);
+
+  // ---------------------------------------------------------
   // 1. SEAMLESS SPA PAGE CURTAIN WIPE (FAST MOBILE + DESKTOP)
   // ---------------------------------------------------------
   const curtain = document.createElement('div');
@@ -15,13 +53,14 @@
 
   requestAnimationFrame(() => {
     curtain.classList.add('curtain-open');
+    syncActiveNavLinks();
   });
 
-  // Back button (bfcache) par curtain wapis open karne ke liye
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) {
       curtain.classList.remove('curtain-closing');
       curtain.classList.add('curtain-open');
+      syncActiveNavLinks();
     }
   });
 
@@ -198,7 +237,6 @@
       });
     });
 
-    // Small, delicate micro-particles across the full viewport
     const count = isTouchDevice ? 32 : 68;
     const particles = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * w,
@@ -215,7 +253,6 @@
 
       scrollVelocity *= 0.9;
 
-      // Subtle click wave rings
       for (let s = shockwaves.length - 1; s >= 0; s--) {
         const sw = shockwaves[s];
         sw.radius += 6.5;
@@ -256,7 +293,6 @@
           }
         }
 
-        // Crisp micro-dot (no bloated halo)
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         if (isLight) {
@@ -266,7 +302,6 @@
         }
         ctx.fill();
 
-        // Fine connecting lines between nearby dots
         for (let j = i + 1; j < particles.length; j++) {
           const p2 = particles[j];
           const dx = p.x - p2.x;
@@ -284,7 +319,6 @@
           }
         }
 
-        // Fine interactive lines to cursor dot
         const mdx = pointer.x - p.x;
         const mdy = pointer.y - p.y;
         const mDist = Math.hypot(mdx, mdy);
